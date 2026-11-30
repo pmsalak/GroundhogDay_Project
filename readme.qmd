@@ -39,10 +39,14 @@ forecasters
 
 ## Prediction Data
 
+
 ```{python}
 #| eval: False
 
-years = ['2026','2025','2024','2023','2022','2021','2020','2019']
+years = []
+for year in range(2019, 2027):  
+    years.append(str(year))
+
 predictions = []
 
 for year in years:
@@ -51,7 +55,7 @@ for year in years:
     table = pd.read_html(io.StringIO(link_request.text), header=0)
     year_predictions = pd.concat(table)
     year_predictions['Year'] = year
-    predictions.append(year_predictions)
+    predictions.append(year_predictions)        
 
 pd.to_pickle(predictions, 'predictions.pkl')
 ```
@@ -63,3 +67,32 @@ predictions = pd.concat(predictions_data,ignore_index=True)
 
 predictions
 ```
+
+```{python}
+#| eval: False
+
+older_years = []
+for year in range(1887, 2019):  
+    older_years.append(str(year))
+
+older_predictions = []
+
+for year in older_years:
+    link = f'https://countdowntogroundhogday.com/past-predictions/{year}'
+    link_request = requests.get(link)
+    table = pd.read_html(io.StringIO(link_request.text), header=0)
+    year_predictions = pd.concat(table)
+    year_predictions['Year'] = year
+    older_predictions.append(year_predictions)        
+
+pd.to_pickle(older_predictions, 'older_predictions.pkl')
+```
+
+```{python}
+older_predictions_data = pd.read_pickle('older_predictions.pkl')
+predictions = pd.concat(older_predictions_data,ignore_index=True)
+
+predictions
+```
+
+## Analysis

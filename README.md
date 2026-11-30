@@ -64,7 +64,10 @@ forecasters
 ## Prediction Data
 
 ``` python
-years = ['2026','2025','2024','2023','2022','2021','2020','2019']
+years = []
+for year in range(2019, 2027):  
+    years.append(str(year))
+
 predictions = []
 
 for year in years:
@@ -73,7 +76,7 @@ for year in years:
     table = pd.read_html(io.StringIO(link_request.text), header=0)
     year_predictions = pd.concat(table)
     year_predictions['Year'] = year
-    predictions.append(year_predictions)
+    predictions.append(year_predictions)        
 
 pd.to_pickle(predictions, 'predictions.pkl')
 ```
@@ -98,19 +101,76 @@ predictions
     }
 </style>
 
-|     | Prediction   | Name              | Type                  | year |
-|-----|--------------|-------------------|-----------------------|------|
-| 0   | Long Winter  | Athene            | Burrowing owl mascot  | 2026 |
-| 1   | Long Winter  | Bagley Beaver     | Beaver Mascot         | 2026 |
-| 2   | Long Winter  | Balzac Billy      | Gopher mascot         | 2026 |
-| 3   | Early Spring | Bay Beach Bernard | Groundhog             | 2026 |
-| 4   | Early Spring | Beans             | Dachshund             | 2026 |
-| ... | ...          | ...               | ...                   | ...  |
-| 908 | Early Spring | Will and Wiley    | Grizzly bears         | 2019 |
-| 909 | Early Spring | Winnipeg Wyn      | Groundhog             | 2019 |
-| 910 | Early Spring | Woodstock Willie  | Groundhog             | 2019 |
-| 911 | Early Spring | Woody             | Groundhog             | 2019 |
-| 912 | Long Winter  | Yahdee            | Taxidermied Groundhog | 2019 |
+|  | Prediction | Name | Type | Year |
+|----|----|----|----|----|
+| 0 | Early Spring | Arboretum Annie | Groundhog | 2019 |
+| 1 | Long Winter | Athene | Burrowing owl mascot | 2019 |
+| 2 | Early Spring | Balzac Billy | Gopher mascot | 2019 |
+| 3 | Early Spring | Bay Beach Bobbie | Groundhog | 2019 |
+| 4 | Long Winter | Beardsley Bart | Stuffed Prairie Dog | 2019 |
+| ... | ... | ... | ... | ... |
+| 908 | Early Spring | Woodstock Willie | Groundhog | 2026 |
+| 909 | Long Winter | Woody | Groundhog | 2026 |
+| 910 | Long Winter | Wynonna the Wild Hearts Woodchuck | Groundhog | 2026 |
+| 911 | Long Winter | Yahdee | Taxidermied Groundhog | 2026 |
+| 912 | Early Spring | Yonah the Groundhog | Groundhog | 2026 |
 
 <p>913 rows × 4 columns</p>
 </div>
+
+``` python
+older_years = []
+for year in range(1887, 2019):  
+    older_years.append(str(year))
+
+older_predictions = []
+
+for year in older_years:
+    link = f'https://countdowntogroundhogday.com/past-predictions/{year}'
+    link_request = requests.get(link)
+    table = pd.read_html(io.StringIO(link_request.text), header=0)
+    year_predictions = pd.concat(table)
+    year_predictions['Year'] = year
+    older_predictions.append(year_predictions)        
+
+pd.to_pickle(older_predictions, 'older_predictions.pkl')
+```
+
+``` python
+older_predictions_data = pd.read_pickle('older_predictions.pkl')
+predictions = pd.concat(older_predictions_data,ignore_index=True)
+
+predictions
+```
+
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+&#10;    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+&#10;    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+
+|      | Prediction   | Name                             | Type          | Year |
+|------|--------------|----------------------------------|---------------|------|
+| 0    | Long Winter  | Punxsutawney Phil                | Groundhog     | 1887 |
+| 1    | Long Winter  | Punxsutawney Phil                | Groundhog     | 1888 |
+| 2    | No Record    | Punxsutawney Phil                | Groundhog     | 1889 |
+| 3    | Early Spring | Punxsutawney Phil                | Groundhog     | 1890 |
+| 4    | No Record    | Punxsutawney Phil                | Groundhog     | 1891 |
+| ...  | ...          | ...                              | ...           | ...  |
+| 1725 | Early Spring | Will and Wiley                   | Grizzly bears | 2018 |
+| 1726 | Long Winter  | Winnipeg Wyn                     | Groundhog     | 2018 |
+| 1727 | Early Spring | Woodburn Wild Charles Winchester | Groundhog     | 2018 |
+| 1728 | Long Winter  | Woodstock Willie                 | Groundhog     | 2018 |
+| 1729 | Long Winter  | Woody                            | Groundhog     | 2018 |
+
+<p>1730 rows × 4 columns</p>
+</div>
+
+## Analysis
