@@ -5,8 +5,15 @@ format: gfm
 
 ## Background
 
+On February 2nd on each year, weather predictor extraordinaire Punxsutawney Phil emerges from his borrow to forecast an early spring or six more weeks of winter based on whether or not he sees his shadow. This Pennsylvania Dutch tradition is my favorite holiday - Groundhog Day. In addition to Phil's yearly predicitions since 1887, several other prognosticators
+
+For this project, I am going to be scraping data from https://countdowntogroundhogday.com/. 
 
 ## Forecaster Data
+
+To begin, I am going to scrape the information of each Groundhog day forecaster. Although Punxsutawney Phil is the original, and in my opinion the best forecastor, several others have joined in on the tradition and attempted weather predictions of their own. 
+
+First, I need to load the neccessary packages. 
 
 ```{python}
 import requests
@@ -14,6 +21,8 @@ from bs4 import BeautifulSoup
 import pandas as pd
 import io
 ```
+
+Now, I am going to scrape the forecastors table from the website and store this data as a pickle so that I do not have to repeat this step again. 
 
 ```{python}
 #| eval: False
@@ -23,6 +32,7 @@ link_request = requests.get(link)
 pd.to_pickle(link_request.text, 'forecasters.pkl')
 ```
 
+All of the forecasters and their information is contained in this table, so it will become my forecasters data frame. 
 
 ```{python}
 forecasters_data = pd.read_pickle('forecasters.pkl')
@@ -39,6 +49,7 @@ forecasters
 
 ## Prediction Data
 
+Now that I have the forecasters data, I also want to scrape their predictions from each year. The website has predictions from recent years stored on their own pages. For each year in this range, I will get the table and then add them to a list. Again, store this data as a pickle. 
 
 ```{python}
 #| eval: False
@@ -60,6 +71,7 @@ for year in years:
 pd.to_pickle(predictions, 'predictions.pkl')
 ```
 
+Next, I can concat the tables for each year into one data frame. 
 
 ```{python}
 predictions_data = pd.read_pickle('predictions.pkl')
@@ -67,6 +79,8 @@ predictions = pd.concat(predictions_data,ignore_index=True)
 
 predictions
 ```
+
+Although this contains recent year predictions, it is still missing past predictions from older years. The website stores these past-predictions on a seperate page for older predictions. I will scrape these tables and store them as a pickle as well. 
 
 ```{python}
 #| eval: False
@@ -88,10 +102,15 @@ for year in older_years:
 pd.to_pickle(older_predictions, 'older_predictions.pkl')
 ```
 
+Now, I want to combine the more recent and older predictions into one large predictions data frame, containing all of the Groundhog Day forecasts from 1887-2026. 
+
 ```{python}
 older_predictions_data = pd.read_pickle('older_predictions.pkl')
-predictions = pd.concat(older_predictions_data,ignore_index=True)
+older_predictions = pd.concat(older_predictions_data,ignore_index=True)
 
+predictions = pd.concat([predictions, older_predictions])
+predictions = predictions.sort_values(by='Year')
+predictions = predictions.reset_index()
 predictions
 ```
 
