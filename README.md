@@ -55,17 +55,7 @@ forecasters.head(10)
 ```
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
+
 
 |  | Name | Forecaster Type | Location | Year of Last Known Prediction |
 |----|----|----|----|----|
@@ -113,17 +103,7 @@ forecasters.head(10)
 ```
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
+
 
 |  | Name | Forecaster Type | Location | Year of Last Known Prediction | Status | City | State | Is Groundhog |
 |----|----|----|----|----|----|----|----|----|
@@ -176,17 +156,7 @@ predictions.head(10)
 ```
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
+
 
 |     | Prediction   | Name             | Type                 | Year |
 |-----|--------------|------------------|----------------------|------|
@@ -241,17 +211,7 @@ predictions.head(10)
 ```
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
+
 
 |     | Prediction   | Name              | Type                 | Year |
 |-----|--------------|-------------------|----------------------|------|
@@ -288,17 +248,7 @@ predictions.head(10)
 ```
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
+
 
 |  | Prediction | Name | Type | Year | Early Spring Predicted |
 |----|----|----|----|----|----|
@@ -446,3 +396,20 @@ As shown in the graph, the proportion of early spring predictions jumps
 between extremes in the early years where Phil was the only
 prognosticator. As more forecasters entire the mix, the proportion of
 early spring predictions beging to oscilate closer to around 50%.
+
+## Conclusion
+
+To summarize, in this project I created a complete data frame of
+information for every past Groundhog Day prediction as well as the
+forecasters invloved. The analysis shows how as more forecasters have
+entered into the holiday tradition, predictions seemed to have even out
+to almost a 50/50 chance of predicting early spring or six more weeks of
+winter. Whether or not the forecaster is a Groundhog (as in the original
+PA Dutch tradition) does not seem to impact their predictions.
+Additionally, the state in which each prediction was made in does not
+seem to affect the likelihood of predicting an early spring. Although
+some southern states were forecasting early spring most frequently,
+others like Florida ended up with the most amount of long winter
+predictions. All in all, predictions do appear almost as random as
+flipping a coin, but either way I will still look forward to celebrating
+the holiday every year.
