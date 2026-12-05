@@ -131,12 +131,12 @@ predictions = predictions.sort_values(by='Year', ascending=False)
 predictions.head(10)
 ```
 
-Additionally, I want to create a variable that is 1 (True) if an early spring was predicted, and 0 (False) if they forecasted six more weeks of winter. If no prediction was recorded, this variable should be left as null. (I am using the .map() function that we learned in machine learning to do this.)
+Additionally, I want to create a variable that is True if an early spring was predicted, and False if they forecasted six more weeks of winter. If no prediction was recorded, this variable should be left as null. (I am using the .map() function that we learned in machine learning to do this.)
 
 ```{python}
 predictions['Early Spring Predicted'] = predictions['Prediction'].map({
-    'Early Spring': 1,
-    'Long Winter': 0
+    'Early Spring': True,
+    'Long Winter': False
 })
 ```
 
@@ -156,3 +156,30 @@ forecasters['State'].value_counts().nlargest(1)
 
 As I suspected, PA (the fist state to celebrate the holiday) has had the most forecasters at a count of 25 unique progosticators. 
 
+Next, I want to see if an early spinf or long winter is predicted more frequently.
+
+```{python}
+predictions['Early Spring Predicted'].mean()
+```
+
+It looks like an early sping is predicted for just over half of the forecasts made. 
+
+How does this change if we look at the predictions by the state that they took place in. Would states located further north be more likely to predict a long winter? 
+
+In order to answer this question, I will first need to merge the forecaster data and prediction data to know which state each prediction took place in. 
+
+```{python}
+Groundhog_Day_df = pd.merge(predictions, forecasters, on='Name', how='left')
+```
+
+Now, I can group by state to answer my question. I only want to look at states that have had more than five predictions in order to see which are most likely to predict an early spring. 
+
+```{python}
+filtered_df = Groundhog_Day_df[Groundhog_Day_df.groupby('State')['State'].transform('size') > 5]
+
+filtered_df.groupby('State')['Early Spring Predicted'].mean().sort_values(ascending=False)
+```
+
+It seems like early spring predictions are most frequent in Georgia, Louisiana, and Iowa. My home state, PA, is near the bottom with only around 31% of forecasts predicting an early spring. 
+
+In some years, was an early spring more likely to be forecasted across all predictions? I also want to visualize this. 

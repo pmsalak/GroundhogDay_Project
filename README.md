@@ -267,16 +267,16 @@ predictions.head(10)
 
 </div>
 
-Additionally, I want to create a variable that is 1 (True) if an early
-spring was predicted, and 0 (False) if they forecasted six more weeks of
+Additionally, I want to create a variable that is True if an early
+spring was predicted, and False if they forecasted six more weeks of
 winter. If no prediction was recorded, this variable should be left as
 null. (I am using the .map() function that we learned in machine
 learning to do this.)
 
 ``` python
 predictions['Early Spring Predicted'] = predictions['Prediction'].map({
-    'Early Spring': 1,
-    'Long Winter': 0
+    'Early Spring': True,
+    'Long Winter': False
 })
 ```
 
@@ -301,16 +301,16 @@ predictions.head(10)
 
 |  | Prediction | Name | Type | Year | Early Spring Predicted |
 |----|----|----|----|----|----|
-| 788 | Long Winter | Athene | Burrowing owl mascot | 2026 | 0.0 |
-| 789 | Long Winter | Bagley Beaver | Beaver Mascot | 2026 | 0.0 |
-| 790 | Long Winter | Balzac Billy | Gopher mascot | 2026 | 0.0 |
-| 791 | Early Spring | Bay Beach Bernard | Groundhog | 2026 | 1.0 |
-| 792 | Early Spring | Beans | Dachshund | 2026 | 1.0 |
-| 793 | Early Spring | Beardsley Bart | Stuffed Prairie Dog | 2026 | 1.0 |
-| 794 | Early Spring | Bee Cave Bob | Armadillo | 2026 | 1.0 |
-| 795 | Early Spring | Benny the Bass | Bass | 2026 | 1.0 |
-| 796 | Early Spring | Big Al | Alligator | 2026 | 1.0 |
-| 797 | Long Winter | Birmingham Jill | Opossum | 2026 | 0.0 |
+| 788 | Long Winter | Athene | Burrowing owl mascot | 2026 | False |
+| 789 | Long Winter | Bagley Beaver | Beaver Mascot | 2026 | False |
+| 790 | Long Winter | Balzac Billy | Gopher mascot | 2026 | False |
+| 791 | Early Spring | Bay Beach Bernard | Groundhog | 2026 | True |
+| 792 | Early Spring | Beans | Dachshund | 2026 | True |
+| 793 | Early Spring | Beardsley Bart | Stuffed Prairie Dog | 2026 | True |
+| 794 | Early Spring | Bee Cave Bob | Armadillo | 2026 | True |
+| 795 | Early Spring | Benny the Bass | Bass | 2026 | True |
+| 796 | Early Spring | Big Al | Alligator | 2026 | True |
+| 797 | Long Winter | Birmingham Jill | Opossum | 2026 | False |
 
 </div>
 
@@ -330,3 +330,82 @@ forecasters['State'].value_counts().nlargest(1)
 
 As I suspected, PA (the fist state to celebrate the holiday) has had the
 most forecasters at a count of 25 unique progosticators.
+
+Next, I want to see if an early spinf or long winter is predicted more
+frequently.
+
+``` python
+predictions['Early Spring Predicted'].mean()
+```
+
+    np.float64(0.5154598825831702)
+
+It looks like an early sping is predicted for just over half of the
+forecasts made.
+
+How does this change if we look at the predictions by the state that
+they took place in. Would states located further north be more likely to
+predict a long winter?
+
+In order to answer this question, I will first need to merge the
+forecaster data and prediction data to know which state each prediction
+took place in.
+
+``` python
+Groundhog_Day_df = pd.merge(predictions, forecasters, on='Name', how='left')
+```
+
+Now, I can group by state to answer my question. I only want to look at
+states that have had more than five predictions in order to see which
+are most likely to predict an early spring.
+
+``` python
+filtered_df = Groundhog_Day_df[Groundhog_Day_df.groupby('State')['State'].transform('size') > 5]
+
+filtered_df.groupby('State')['Early Spring Predicted'].mean().sort_values(ascending=False)
+```
+
+    State
+    GA    0.814815
+    LA        0.75
+    IA        0.75
+    AL    0.733333
+    KY    0.714286
+    ON    0.682692
+    WI    0.670588
+    MD    0.666667
+    OH       0.656
+    OK        0.65
+    IL        0.64
+    WV    0.630952
+    CT    0.621212
+    NJ    0.616667
+    AB    0.608696
+    NY    0.606383
+    WY    0.583333
+    WA    0.571429
+    NS     0.54717
+    MB    0.529412
+    NC    0.518519
+    IN     0.47619
+    CO    0.459459
+    TX    0.442623
+    OR    0.428571
+    MA    0.425926
+    QC    0.411765
+    VA    0.407407
+    MI    0.392857
+    ID    0.384615
+    DC    0.333333
+    BC    0.333333
+    PA    0.315992
+    CA    0.272727
+    FL        0.25
+    Name: Early Spring Predicted, dtype: object
+
+It seems like early spring predictions are most frequent in Georgia,
+Louisiana, and Iowa. My home state, PA, is near the bottom with only
+around 31% of forecasts predicting an early spring.
+
+In some years, was an early spring more likely to be forecasted across
+all predictions? I also want to visualize this.
