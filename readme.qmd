@@ -5,9 +5,7 @@ format: gfm
 
 ## Background
 
-On February 2nd on each year, weather predictor extraordinaire Punxsutawney Phil emerges from his borrow to forecast an early spring or six more weeks of winter based on whether or not he sees his shadow. This Pennsylvania Dutch tradition is my favorite holiday - Groundhog Day. In addition to Phil's yearly predicitions since 1887, several other prognosticators
-
-For this project, I am going to be scraping data from https://countdowntogroundhogday.com/. 
+On February 2nd on each year, weather predictor extraordinaire Punxsutawney Phil emerges from his borrow to forecast an early spring or six more weeks of winter based on whether or not he sees his shadow. This Pennsylvania Dutch tradition is my favorite holiday - Groundhog Day. In addition to Phil's yearly predicitions since 1887, several other prognosticators have joined in on the holiday celebration. I've wanted to complete a project on this topic in the past, but was never able to find data containing a complete history of Groundhog Day predictions. So for this project, I am going to be scraping data from https://countdowntogroundhogday.com/ to create my own Groundhog Day dataframe. 
 
 ## Forecaster Data
 
@@ -40,11 +38,24 @@ forecasters_data = pd.read_pickle('forecasters.pkl')
 table = pd.read_html(io.StringIO(forecasters_data), header=0)
 forecasters = pd.concat(table)
 
-forecasters
+forecasters.head(10)
+```
+
+There are a few things I want to do in order to clean up this data frame. Some of the names contain a note that the forecastor is deceased or retired, but I want this to be included as it's own column rather than part of the name. I also want to split the location into city and state variables. 
+
+```{python}
+forecasters['Status'] = forecasters['Name'].str.extract(r'\(([A-Z][a-z]+)\)').fillna('Active')
+forecasters['Name'] = forecasters['Name'].str.replace(r'\(([A-Z][a-z]+)\)', '', regex=True)
 ```
 
 ```{python}
-#use regex to make a column for deceased/alive and seperate city and state
+forecasters[['City', 'State']] = forecasters['Location'].str.split(', ', expand=True)
+```
+
+Now, I have my completed data frame of prognosticators. 
+
+```{python}
+forecasters.head(10)
 ```
 
 ## Prediction Data

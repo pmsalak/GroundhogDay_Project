@@ -8,10 +8,12 @@ Punxsutawney Phil emerges from his borrow to forecast an early spring or
 six more weeks of winter based on whether or not he sees his shadow.
 This Pennsylvania Dutch tradition is my favorite holiday - Groundhog
 Day. In addition to Phil’s yearly predicitions since 1887, several other
-prognosticators
-
-For this project, I am going to be scraping data from
-https://countdowntogroundhogday.com/.
+prognosticators have joined in on the holiday celebration. I’ve wanted
+to complete a project on this topic in the past, but was never able to
+find data containing a complete history of Groundhog Day predictions. So
+for this project, I am going to be scraping data from
+https://countdowntogroundhogday.com/ to create my own Groundhog Day
+dataframe.
 
 ## Forecaster Data
 
@@ -48,7 +50,7 @@ forecasters_data = pd.read_pickle('forecasters.pkl')
 table = pd.read_html(io.StringIO(forecasters_data), header=0)
 forecasters = pd.concat(table)
 
-forecasters
+forecasters.head(10)
 ```
 
 <div>
@@ -71,19 +73,62 @@ forecasters
 | 2 | Poor Richard | Taxidermied Groundhog | York, PA | 2026 |
 | 3 | Dunkirk Dave | Groundhog | Dunkirk, NY | 2026 |
 | 4 | Oscar the Groundhog | Groundhog | Kutztown, PA | 2021 |
-| ... | ... | ... | ... | ... |
-| 192 | Paulie the Rabbit | Rabbit | Milltown, NJ | 2026 |
-| 193 | Tomothy | Eastern box turtle | Sewell, NJ | 2026 |
-| 194 | Hudson the Polar Bear | Polar Bear | Toronto, ON | 2026 |
-| 195 | Jessup Giuseppe | Ferret | Jessup, PA | 2026 |
-| 196 | Duster | Prairie Dog | Prescott, AZ | 2026 |
+| 5 | Jimmy the Groundhog | Groundhog | Sun Prairie, WI | 2026 |
+| 6 | French Creek Freddie | Groundhog | French Creek, WV | 2026 |
+| 7 | Concord Charlie | Unseen Groundhog | Athens, WV | 2026 |
+| 8 | Buckeye Chuck | Groundhog | Marion, OH | 2026 |
+| 9 | Chuckles | Groundhog | Manchester, CT | 2026 |
 
-<p>197 rows × 4 columns</p>
 </div>
 
+There are a few things I want to do in order to clean up this data
+frame. Some of the names contain a note that the forecastor is deceased
+or retired, but I want this to be included as it’s own column rather
+than part of the name. I also want to split the location into city and
+state variables.
+
 ``` python
-#use regex to make a column for deceased/alive and seperate city and state
+forecasters['Status'] = forecasters['Name'].str.extract(r'\(([A-Z][a-z]+)\)').fillna('Active')
+forecasters['Name'] = forecasters['Name'].str.replace(r'\(([A-Z][a-z]+)\)', '', regex=True)
 ```
+
+``` python
+forecasters[['City', 'State']] = forecasters['Location'].str.split(', ', expand=True)
+```
+
+Now, I have my completed data frame of prognosticators.
+
+``` python
+forecasters.head(10)
+```
+
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+&#10;    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+&#10;    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+
+|  | Name | Forecaster Type | Location | Year of Last Known Prediction | Status | City | State |
+|----|----|----|----|----|----|----|----|
+| 0 | Punxsutawney Phil | Groundhog | Punxsutawney, PA | 2026 | Active | Punxsutawney | PA |
+| 1 | Octoraro Orphie | Taxidermy mount Groundhog | Quarryville, PA | 2026 | Active | Quarryville | PA |
+| 2 | Poor Richard | Taxidermied Groundhog | York, PA | 2026 | Active | York | PA |
+| 3 | Dunkirk Dave | Groundhog | Dunkirk, NY | 2026 | Active | Dunkirk | NY |
+| 4 | Oscar the Groundhog | Groundhog | Kutztown, PA | 2021 | Active | Kutztown | PA |
+| 5 | Jimmy the Groundhog | Groundhog | Sun Prairie, WI | 2026 | Active | Sun Prairie | WI |
+| 6 | French Creek Freddie | Groundhog | French Creek, WV | 2026 | Active | French Creek | WV |
+| 7 | Concord Charlie | Unseen Groundhog | Athens, WV | 2026 | Active | Athens | WV |
+| 8 | Buckeye Chuck | Groundhog | Marion, OH | 2026 | Active | Marion | OH |
+| 9 | Chuckles | Groundhog | Manchester, CT | 2026 | Active | Manchester | CT |
+
+</div>
 
 ## Prediction Data
 
