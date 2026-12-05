@@ -29,6 +29,7 @@ import requests
 from bs4 import BeautifulSoup
 import pandas as pd
 import io
+import matplotlib.pyplot as plt
 ```
 
 Now, I am going to scrape the forecastors table from the website and
@@ -317,8 +318,10 @@ predictions.head(10)
 ## Analysis
 
 Now that I have data containing all past Groundhog Day predictions, I
-want to breifly explore and analyze it. To start, I want to see which
-State has the most forecasters.
+want to breifly explore and analyze it. I will use the data I have
+scraped to answer a few questions I have about Groundhog Day
+predictions. To start, I want to see which State has the most
+forecasters.
 
 ``` python
 forecasters['State'].value_counts().nlargest(1)
@@ -331,7 +334,7 @@ forecasters['State'].value_counts().nlargest(1)
 As I suspected, PA (the fist state to celebrate the holiday) has had the
 most forecasters at a count of 25 unique progosticators.
 
-Next, I want to see if an early spinf or long winter is predicted more
+Next, I want to see if an early spring or long winter is predicted more
 frequently.
 
 ``` python
@@ -407,5 +410,39 @@ It seems like early spring predictions are most frequent in Georgia,
 Louisiana, and Iowa. My home state, PA, is near the bottom with only
 around 31% of forecasts predicting an early spring.
 
+Do non-groundhogs predict an early spring more often than groundhog
+forecasters?
+
+``` python
+Groundhog_Day_df.groupby('Is Groundhog')['Early Spring Predicted'].mean()
+```
+
+    Is Groundhog
+    False     0.51436
+    True     0.519219
+    Name: Early Spring Predicted, dtype: object
+
+Groundhog and non-goundhog forecasters do not appear to have a
+significant difference in the amount of early springs they have
+predicted.
+
 In some years, was an early spring more likely to be forecasted across
-all predictions? I also want to visualize this.
+all predictions? How does the proportion of early spring predictions
+change over time.
+
+``` python
+yearly_probability = Groundhog_Day_df.groupby('Year')['Early Spring Predicted'].mean()
+
+yearly_probability.plot(kind='line')
+plt.xlabel('Year')
+plt.ylabel('Early Spring Predictions')
+plt.title('Proportion of Early Spring Predictions per Year')
+plt.show()
+```
+
+![](readme_files/figure-commonmark/cell-20-output-1.png)
+
+As shown in the graph, the proportion of early spring predictions jumps
+between extremes in the early years where Phil was the only
+prognosticator. As more forecasters entire the mix, the proportion of
+early spring predictions beging to oscilate closer to around 50%.

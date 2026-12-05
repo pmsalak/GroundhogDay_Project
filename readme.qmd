@@ -18,6 +18,7 @@ import requests
 from bs4 import BeautifulSoup
 import pandas as pd
 import io
+import matplotlib.pyplot as plt
 ```
 
 Now, I am going to scrape the forecastors table from the website and store this data as a pickle so that I do not have to repeat this step again. 
@@ -148,7 +149,7 @@ predictions.head(10)
 
 ## Analysis
 
-Now that I have data containing all past Groundhog Day predictions, I want to breifly explore and analyze it. To start, I want to see which State has the most forecasters.
+Now that I have data containing all past Groundhog Day predictions, I want to breifly explore and analyze it. I will use the data I have scraped to answer a few questions I have about Groundhog Day predictions. To start, I want to see which State has the most forecasters.
 
 ```{python}
 forecasters['State'].value_counts().nlargest(1)
@@ -156,13 +157,13 @@ forecasters['State'].value_counts().nlargest(1)
 
 As I suspected, PA (the fist state to celebrate the holiday) has had the most forecasters at a count of 25 unique progosticators. 
 
-Next, I want to see if an early spinf or long winter is predicted more frequently.
+Next, I want to see if an early spring or long winter is predicted more frequently.
 
 ```{python}
 predictions['Early Spring Predicted'].mean()
 ```
 
-It looks like an early sping is predicted for just over half of the forecasts made. 
+It looks like an early sping is predicted for just over half of the forecasts made.  
 
 How does this change if we look at the predictions by the state that they took place in. Would states located further north be more likely to predict a long winter? 
 
@@ -182,4 +183,24 @@ filtered_df.groupby('State')['Early Spring Predicted'].mean().sort_values(ascend
 
 It seems like early spring predictions are most frequent in Georgia, Louisiana, and Iowa. My home state, PA, is near the bottom with only around 31% of forecasts predicting an early spring. 
 
-In some years, was an early spring more likely to be forecasted across all predictions? I also want to visualize this. 
+Do non-groundhogs predict an early spring more often than groundhog forecasters?
+
+```{python}
+Groundhog_Day_df.groupby('Is Groundhog')['Early Spring Predicted'].mean()
+```
+
+Groundhog and non-goundhog forecasters do not appear to have a significant difference in the amount of early springs they have predicted.
+
+In some years, was an early spring more likely to be forecasted across all predictions? How does the proportion of early spring predictions change over time. 
+
+```{python}
+yearly_probability = Groundhog_Day_df.groupby('Year')['Early Spring Predicted'].mean()
+
+yearly_probability.plot(kind='line')
+plt.xlabel('Year')
+plt.ylabel('Early Spring Predictions')
+plt.title('Proportion of Early Spring Predictions per Year')
+plt.show()
+```
+
+As shown in the graph, the proportion of early spring predictions jumps between extremes in the early years where Phil was the only prognosticator. As more forecasters entire the mix, the proportion of early spring predictions beging to oscilate closer to around 50%. 
