@@ -96,6 +96,15 @@ forecasters['Name'] = forecasters['Name'].str.replace(r'\(([A-Z][a-z]+)\)', '', 
 forecasters[['City', 'State']] = forecasters['Location'].str.split(', ', expand=True)
 ```
 
+Additionally, I would like to create another variable that describes
+whether or the the forecaster is a groundhog. While woodchuck and
+whistlepig are other names for groundhogs, there are also forecasters
+that are other types of animals such as prairie dogs.
+
+``` python
+forecasters['Is Groundhog'] = forecasters['Forecaster Type'].str.contains(r'[Gg]roundhog|[Ww]oodchuck|[Ww]histle [Pp]ig', na=False)
+```
+
 Now, I have my completed data frame of prognosticators.
 
 ``` python
@@ -115,18 +124,18 @@ forecasters.head(10)
     }
 </style>
 
-|  | Name | Forecaster Type | Location | Year of Last Known Prediction | Status | City | State |
-|----|----|----|----|----|----|----|----|
-| 0 | Punxsutawney Phil | Groundhog | Punxsutawney, PA | 2026 | Active | Punxsutawney | PA |
-| 1 | Octoraro Orphie | Taxidermy mount Groundhog | Quarryville, PA | 2026 | Active | Quarryville | PA |
-| 2 | Poor Richard | Taxidermied Groundhog | York, PA | 2026 | Active | York | PA |
-| 3 | Dunkirk Dave | Groundhog | Dunkirk, NY | 2026 | Active | Dunkirk | NY |
-| 4 | Oscar the Groundhog | Groundhog | Kutztown, PA | 2021 | Active | Kutztown | PA |
-| 5 | Jimmy the Groundhog | Groundhog | Sun Prairie, WI | 2026 | Active | Sun Prairie | WI |
-| 6 | French Creek Freddie | Groundhog | French Creek, WV | 2026 | Active | French Creek | WV |
-| 7 | Concord Charlie | Unseen Groundhog | Athens, WV | 2026 | Active | Athens | WV |
-| 8 | Buckeye Chuck | Groundhog | Marion, OH | 2026 | Active | Marion | OH |
-| 9 | Chuckles | Groundhog | Manchester, CT | 2026 | Active | Manchester | CT |
+|  | Name | Forecaster Type | Location | Year of Last Known Prediction | Status | City | State | Is Groundhog |
+|----|----|----|----|----|----|----|----|----|
+| 0 | Punxsutawney Phil | Groundhog | Punxsutawney, PA | 2026 | Active | Punxsutawney | PA | True |
+| 1 | Octoraro Orphie | Taxidermy mount Groundhog | Quarryville, PA | 2026 | Active | Quarryville | PA | True |
+| 2 | Poor Richard | Taxidermied Groundhog | York, PA | 2026 | Active | York | PA | True |
+| 3 | Dunkirk Dave | Groundhog | Dunkirk, NY | 2026 | Active | Dunkirk | NY | True |
+| 4 | Oscar the Groundhog | Groundhog | Kutztown, PA | 2021 | Active | Kutztown | PA | True |
+| 5 | Jimmy the Groundhog | Groundhog | Sun Prairie, WI | 2026 | Active | Sun Prairie | WI | True |
+| 6 | French Creek Freddie | Groundhog | French Creek, WV | 2026 | Active | French Creek | WV | True |
+| 7 | Concord Charlie | Unseen Groundhog | Athens, WV | 2026 | Active | Athens | WV | True |
+| 8 | Buckeye Chuck | Groundhog | Marion, OH | 2026 | Active | Marion | OH | True |
+| 9 | Chuckles | Groundhog | Manchester, CT | 2026 | Active | Manchester | CT | True |
 
 </div>
 
@@ -162,7 +171,7 @@ Next, I can concat the tables for each year into one data frame.
 predictions_data = pd.read_pickle('predictions.pkl')
 predictions = pd.concat(predictions_data,ignore_index=True)
 
-predictions
+predictions.head(10)
 ```
 
 <div>
@@ -178,21 +187,19 @@ predictions
     }
 </style>
 
-|  | Prediction | Name | Type | Year |
-|----|----|----|----|----|
-| 0 | Early Spring | Arboretum Annie | Groundhog | 2019 |
-| 1 | Long Winter | Athene | Burrowing owl mascot | 2019 |
-| 2 | Early Spring | Balzac Billy | Gopher mascot | 2019 |
-| 3 | Early Spring | Bay Beach Bobbie | Groundhog | 2019 |
-| 4 | Long Winter | Beardsley Bart | Stuffed Prairie Dog | 2019 |
-| ... | ... | ... | ... | ... |
-| 908 | Early Spring | Woodstock Willie | Groundhog | 2026 |
-| 909 | Long Winter | Woody | Groundhog | 2026 |
-| 910 | Long Winter | Wynonna the Wild Hearts Woodchuck | Groundhog | 2026 |
-| 911 | Long Winter | Yahdee | Taxidermied Groundhog | 2026 |
-| 912 | Early Spring | Yonah the Groundhog | Groundhog | 2026 |
+|     | Prediction   | Name             | Type                 | Year |
+|-----|--------------|------------------|----------------------|------|
+| 0   | Early Spring | Arboretum Annie  | Groundhog            | 2019 |
+| 1   | Long Winter  | Athene           | Burrowing owl mascot | 2019 |
+| 2   | Early Spring | Balzac Billy     | Gopher mascot        | 2019 |
+| 3   | Early Spring | Bay Beach Bobbie | Groundhog            | 2019 |
+| 4   | Long Winter  | Beardsley Bart   | Stuffed Prairie Dog  | 2019 |
+| 5   | Early Spring | Bee Cave Bob     | Armadillo            | 2019 |
+| 6   | Early Spring | Benny the Bass   | Bass                 | 2019 |
+| 7   | Long Winter  | Big Al           | Alligator            | 2019 |
+| 8   | Long Winter  | Birmingham Jill  | Opossum              | 2019 |
+| 9   | Long Winter  | Bowman Bill      | Groundhog Puppet     | 2019 |
 
-<p>913 rows × 4 columns</p>
 </div>
 
 Although this contains recent year predictions, it is still missing past
@@ -227,9 +234,9 @@ older_predictions_data = pd.read_pickle('older_predictions.pkl')
 older_predictions = pd.concat(older_predictions_data,ignore_index=True)
 
 predictions = pd.concat([predictions, older_predictions])
-predictions = predictions.sort_values(by='Year')
-predictions = predictions.reset_index()
-predictions
+predictions = predictions.sort_values(by='Year', ascending=False)
+
+predictions.head(10)
 ```
 
 <div>
@@ -245,21 +252,81 @@ predictions
     }
 </style>
 
-|  | index | Prediction | Name | Type | Year |
-|----|----|----|----|----|----|
-| 0 | 0 | Long Winter | Punxsutawney Phil | Groundhog | 1887 |
-| 1 | 1 | Long Winter | Punxsutawney Phil | Groundhog | 1888 |
-| 2 | 2 | No Record | Punxsutawney Phil | Groundhog | 1889 |
-| 3 | 3 | Early Spring | Punxsutawney Phil | Groundhog | 1890 |
-| 4 | 4 | No Record | Punxsutawney Phil | Groundhog | 1891 |
-| ... | ... | ... | ... | ... | ... |
-| 2638 | 908 | Early Spring | Woodstock Willie | Groundhog | 2026 |
-| 2639 | 909 | Long Winter | Woody | Groundhog | 2026 |
-| 2640 | 910 | Long Winter | Wynonna the Wild Hearts Woodchuck | Groundhog | 2026 |
-| 2641 | 911 | Long Winter | Yahdee | Taxidermied Groundhog | 2026 |
-| 2642 | 912 | Early Spring | Yonah the Groundhog | Groundhog | 2026 |
+|     | Prediction   | Name              | Type                 | Year |
+|-----|--------------|-------------------|----------------------|------|
+| 788 | Long Winter  | Athene            | Burrowing owl mascot | 2026 |
+| 789 | Long Winter  | Bagley Beaver     | Beaver Mascot        | 2026 |
+| 790 | Long Winter  | Balzac Billy      | Gopher mascot        | 2026 |
+| 791 | Early Spring | Bay Beach Bernard | Groundhog            | 2026 |
+| 792 | Early Spring | Beans             | Dachshund            | 2026 |
+| 793 | Early Spring | Beardsley Bart    | Stuffed Prairie Dog  | 2026 |
+| 794 | Early Spring | Bee Cave Bob      | Armadillo            | 2026 |
+| 795 | Early Spring | Benny the Bass    | Bass                 | 2026 |
+| 796 | Early Spring | Big Al            | Alligator            | 2026 |
+| 797 | Long Winter  | Birmingham Jill   | Opossum              | 2026 |
 
-<p>2643 rows × 5 columns</p>
+</div>
+
+Additionally, I want to create a variable that is 1 (True) if an early
+spring was predicted, and 0 (False) if they forecasted six more weeks of
+winter. If no prediction was recorded, this variable should be left as
+null. (I am using the .map() function that we learned in machine
+learning to do this.)
+
+``` python
+predictions['Early Spring Predicted'] = predictions['Prediction'].map({
+    'Early Spring': 1,
+    'Long Winter': 0
+})
+```
+
+Now, my predictions data frame is complete.
+
+``` python
+predictions.head(10)
+```
+
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+&#10;    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+&#10;    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+
+|  | Prediction | Name | Type | Year | Early Spring Predicted |
+|----|----|----|----|----|----|
+| 788 | Long Winter | Athene | Burrowing owl mascot | 2026 | 0.0 |
+| 789 | Long Winter | Bagley Beaver | Beaver Mascot | 2026 | 0.0 |
+| 790 | Long Winter | Balzac Billy | Gopher mascot | 2026 | 0.0 |
+| 791 | Early Spring | Bay Beach Bernard | Groundhog | 2026 | 1.0 |
+| 792 | Early Spring | Beans | Dachshund | 2026 | 1.0 |
+| 793 | Early Spring | Beardsley Bart | Stuffed Prairie Dog | 2026 | 1.0 |
+| 794 | Early Spring | Bee Cave Bob | Armadillo | 2026 | 1.0 |
+| 795 | Early Spring | Benny the Bass | Bass | 2026 | 1.0 |
+| 796 | Early Spring | Big Al | Alligator | 2026 | 1.0 |
+| 797 | Long Winter | Birmingham Jill | Opossum | 2026 | 0.0 |
+
 </div>
 
 ## Analysis
+
+Now that I have data containing all past Groundhog Day predictions, I
+want to breifly explore and analyze it. To start, I want to see which
+State has the most forecasters.
+
+``` python
+forecasters['State'].value_counts().nlargest(1)
+```
+
+    State
+    PA    25
+    Name: count, dtype: int64
+
+As I suspected, PA (the fist state to celebrate the holiday) has had the
+most forecasters at a count of 25 unique progosticators.
